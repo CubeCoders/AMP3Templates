@@ -271,7 +271,7 @@
       "InputType": "checkbox",
       "EnumValues": {
         "False": "",
-        "True": "setting.NoTransferFromFiltering.value.True"
+        "True": "-NoTransferFromFiltering "
       }
     },
     {

@@ -78,22 +78,24 @@
       "OverwriteExistingFiles": true
     },
     {
-      "UpdateSource": "Executable",
+      "UpdateSource": "FetchURL",
       "UpdateStageName": "Metamod Download",
-      "UpdateSourceData": "/bin/bash",
-      "UpdateSourceArgs": "-c \u0022MetamodBuild=\\\u0022{{MetamodBuild}}\\\u0022 \u0026\u0026 MetamodBranch=\\\u0022{{ModBranch}}\\\u0022 \u0026\u0026 if [[ -z \\\u0022$MetamodBuild\\\u0022 ]]; then wget -qO metamod.tar.gz \\\u0022https://metamodsource.net/latest.php?os=linux\u0026version=$MetamodBranch\\\u0022 \u0026\u0026 echo \\\u0022Latest Metamod $MetamodBranch build downloaded\\\u0022 \u0026\u0026 exit 0; elif [[ ! \\\u0022$MetamodBuild\\\u0022 =~ ^[0-9]\u002B$ ]]; then echo \\\u0022Invalid Metamod build version format specified\\\u0022 \u0026\u0026 exit 1; fi; if { [[ \\\u0022$MetamodBranch\\\u0022 == \\\u00222.0\\\u0022 ]] \u0026\u0026 [[ \\\u0022$MetamodBuild\\\u0022 -ge 1391 ]]; } || { [[ \\\u0022$MetamodBranch\\\u0022 == \\\u00221.12\\\u0022 ]] \u0026\u0026 [[ \\\u0022$MetamodBuild\\\u0022 -ge 1221 ]]; }; then DownloadURL=\\\u0022https://github.com/alliedmodders/metamod-source/releases/download/$MetamodBranch.0.$MetamodBuild/mmsource-$MetamodBranch.0-git$MetamodBuild-linux.tar.gz\\\u0022; else DownloadURL=\\\u0022https://mms.alliedmods.net/mmsdrop/$MetamodBranch/mmsource-$MetamodBranch.0-git$MetamodBuild-linux.tar.gz\\\u0022; fi; wget -qO metamod.tar.gz \\\u0022$DownloadURL\\\u0022 \u0026\u0026 echo \\\u0022Metamod $MetamodBranch build $MetamodBuild downloaded\\\u0022\u0022"
+      "UpdateSourceData": "{{MetamodBuild.downloadUrl}}-linux.tar.gz",
+      "UpdateSourceArgs": "metamod.tar.gz",
+      "OverwriteExistingFiles": true
     },
     {
-      "UpdateSource": "Executable",
+      "UpdateSource": "FetchURL",
       "UpdateStageName": "Metamod Download",
       "UpdateSourcePlatform": "Windows",
-      "UpdateSourceData": "powershell.exe",
-      "UpdateSourceArgs": "-NoProfile -Command \u0022$ProgressPreference=\u0027SilentlyContinue\u0027; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $MetamodBuild=\u0027{{MetamodBuild}}\u0027; $MetamodBranch=\u0027{{ModBranch}}\u0027; if ([string]::IsNullOrWhiteSpace($MetamodBuild)) { Invoke-WebRequest -UseBasicParsing -Uri \\\u0022https://metamodsource.net/latest.php?os=windows\u0026version=$MetamodBranch\\\u0022 -OutFile \u0027metamod.zip\u0027; if ($?) { Write-Output \\\u0022Latest Metamod $MetamodBranch build downloaded\\\u0022; exit 0 } } elseif ($MetamodBuild -notmatch \u0027^\\d\u002B$\u0027) { Write-Output \\\u0022Invalid Metamod build version format specified\\\u0022; exit 1 }; if (($MetamodBranch -eq \u00272.0\u0027 -and [int]$MetamodBuild -ge 1391) -or ($MetamodBranch -eq \u00271.12\u0027 -and [int]$MetamodBuild -ge 1221)) { $DownloadURL = \\\u0022https://github.com/alliedmodders/metamod-source/releases/download/$MetamodBranch.0.$MetamodBuild/mmsource-$MetamodBranch.0-git$MetamodBuild-windows.zip\\\u0022 } else { $DownloadURL = \\\u0022https://mms.alliedmods.net/mmsdrop/$MetamodBranch/mmsource-$MetamodBranch.0-git$MetamodBuild-windows.zip\\\u0022 }; Invoke-WebRequest -UseBasicParsing -Uri $DownloadURL -OutFile \u0027metamod.zip\u0027; if ($?) { Write-Output \\\u0022Metamod $MetamodBranch build $MetamodBuild downloaded\\\u0022 }\u0022"
+      "UpdateSourceData": "{{MetamodBuild.downloadUrl}}-windows.zip",
+      "UpdateSourceArgs": "metamod.zip",
+      "OverwriteExistingFiles": true
     },
     {
       "UpdateSource": "ExtractArchive",
       "UpdateStageName": "Metamod Extract",
-      "UpdateSourceData": "metamod.tar.gz",
+      "UpdateSourceData": "{{$FullRootDir}}metamod.tar.gz",
       "UpdateSourceTarget": "{{$FullBaseDir}}csgo",
       "OverwriteExistingFiles": true,
       "DeleteAfterExtract": true
@@ -102,7 +104,7 @@
       "UpdateSource": "ExtractArchive",
       "UpdateStageName": "Metamod Extract",
       "UpdateSourcePlatform": "Windows",
-      "UpdateSourceData": "metamod.zip",
+      "UpdateSourceData": "{{$FullRootDir}}metamod.zip",
       "UpdateSourceTarget": "{{$FullBaseDir}}csgo",
       "OverwriteExistingFiles": true,
       "DeleteAfterExtract": true
@@ -114,22 +116,24 @@
       "UpdateSourceArgs": "{{$FullBaseDir}}sm"
     },
     {
-      "UpdateSource": "Executable",
+      "UpdateSource": "FetchURL",
       "UpdateStageName": "SourceMod Download",
-      "UpdateSourceData": "/bin/bash",
-      "UpdateSourceArgs": "-c \u0022SourceModBuild=\\\u0022{{SourceModVersion}}\\\u0022 \u0026\u0026 SourceModBranch=\\\u0022{{SourceModBranch}}\\\u0022 \u0026\u0026 if [[ -z \\\u0022$SourceModBuild\\\u0022 ]]; then wget -qO sourcemod.tar.gz \\\u0022https://sourcemod.net/latest.php?os=linux\u0026version=$SourceModBranch\\\u0022 \u0026\u0026 echo \\\u0022Latest SourceMod $SourceModBranch build downloaded\\\u0022 \u0026\u0026 exit 0; elif [[ ! \\\u0022$SourceModBuild\\\u0022 =~ ^[0-9]\u002B$ ]]; then echo \\\u0022Invalid SourceMod build version format specified\\\u0022 \u0026\u0026 exit 1; fi; if { [[ \\\u0022$SourceModBranch\\\u0022 == \\\u00221.13\\\u0022 ]] \u0026\u0026 [[ \\\u0022$SourceModBuild\\\u0022 -ge 7311 ]]; } || { [[ \\\u0022$SourceModBranch\\\u0022 == \\\u00221.12\\\u0022 ]] \u0026\u0026 [[ \\\u0022$SourceModBuild\\\u0022 -ge 7225 ]]; }; then DownloadURL=\\\u0022https://github.com/alliedmodders/sourcemod/releases/download/$SourceModBranch.0.$SourceModBuild/sourcemod-$SourceModBranch.0-git$SourceModBuild-linux.tar.gz\\\u0022; else DownloadURL=\\\u0022https://sm.alliedmods.net/smdrop/$SourceModBranch/sourcemod-$SourceModBranch.0-git$SourceModBuild-linux.tar.gz\\\u0022; fi; wget -qO sourcemod.tar.gz \\\u0022$DownloadURL\\\u0022 \u0026\u0026 echo \\\u0022SourceMod $SourceModBranch build $SourceModBuild downloaded\\\u0022\u0022"
+      "UpdateSourceData": "{{SourceModVersion.downloadUrl}}-linux.tar.gz",
+      "UpdateSourceArgs": "sourcemod.tar.gz",
+      "OverwriteExistingFiles": true
     },
     {
-      "UpdateSource": "Executable",
+      "UpdateSource": "FetchURL",
       "UpdateStageName": "SourceMod Download",
       "UpdateSourcePlatform": "Windows",
-      "UpdateSourceData": "powershell.exe",
-      "UpdateSourceArgs": "-NoProfile -Command \u0022$ProgressPreference=\u0027SilentlyContinue\u0027; [Net.ServicePointManager]::SecurityProtocol = [Net.SecurityProtocolType]::Tls12; $SourceModBuild=\u0027{{SourceModVersion}}\u0027; $SourceModBranch=\u0027{{SourceModBranch}}\u0027; if ([string]::IsNullOrWhiteSpace($SourceModBuild)) { Invoke-WebRequest -UseBasicParsing -Uri \\\u0022https://sourcemod.net/latest.php?os=windows\u0026version=$SourceModBranch\\\u0022 -OutFile \u0027sourcemod.zip\u0027; if ($?) { Write-Output \\\u0022Latest SourceMod $SourceModBranch build downloaded\\\u0022; exit 0 } } elseif ($SourceModBuild -notmatch \u0027^\\d\u002B$\u0027) { Write-Output \\\u0022Invalid SourceMod build version format specified\\\u0022; exit 1 }; if (($SourceModBranch -eq \u00271.13\u0027 -and [int]$SourceModBuild -ge 7311) -or ($SourceModBranch -eq \u00271.12\u0027 -and [int]$SourceModBuild -ge 7225)) { $DownloadURL = \\\u0022https://github.com/alliedmodders/sourcemod/releases/download/$SourceModBranch.0.$SourceModBuild/sourcemod-$SourceModBranch.0-git$SourceModBuild-windows.zip\\\u0022 } else { $DownloadURL = \\\u0022https://sm.alliedmods.net/smdrop/$SourceModBranch/sourcemod-$SourceModBranch.0-git$SourceModBuild-windows.zip\\\u0022 }; Invoke-WebRequest -UseBasicParsing -Uri $DownloadURL -OutFile \u0027sourcemod.zip\u0027; if ($?) { Write-Output \\\u0022SourceMod $SourceModBranch build $SourceModBuild downloaded\\\u0022 }\u0022"
+      "UpdateSourceData": "{{SourceModVersion.downloadUrl}}-windows.zip",
+      "UpdateSourceArgs": "sourcemod.zip",
+      "OverwriteExistingFiles": true
     },
     {
       "UpdateSource": "ExtractArchive",
       "UpdateStageName": "SourceMod Extract",
-      "UpdateSourceData": "sourcemod.tar.gz",
+      "UpdateSourceData": "{{$FullRootDir}}sourcemod.tar.gz",
       "UpdateSourceTarget": "{{$FullBaseDir}}sm",
       "OverwriteExistingFiles": true,
       "DeleteAfterExtract": true
@@ -138,7 +142,7 @@
       "UpdateSource": "ExtractArchive",
       "UpdateStageName": "SourceMod Extract",
       "UpdateSourcePlatform": "Windows",
-      "UpdateSourceData": "sourcemod.zip",
+      "UpdateSourceData": "{{$FullRootDir}}sourcemod.zip",
       "UpdateSourceTarget": "{{$FullBaseDir}}sm",
       "OverwriteExistingFiles": true,
       "DeleteAfterExtract": true
@@ -229,6 +233,64 @@
       "Protocol": "UDP"
     }
   ],
+  "VersionSources": [
+    {
+      "Id": "metamod.builds",
+      "Documents": [
+        {
+          "Url": "https://api.github.com/repos/alliedmodders/metamod-source/releases?per_page=100",
+          "UrlTemplate": "https://github.com/alliedmodders/metamod-source/releases/download/{{ModBranch}}.0.{value}/mmsource-{{ModBranch}}.0-git{value}"
+        },
+        {
+          "Url": "https://mms.alliedmods.net/mmsdrop/{{ModBranch}}/",
+          "UrlTemplate": "https://mms.alliedmods.net/mmsdrop/{{ModBranch}}/mmsource-{{ModBranch}}.0-git{value}"
+        }
+      ],
+      "Format": "Text",
+      "Select": "(?:\u0022name\u0022\\s*:\\s*\u0022|href=\u0022)mmsource-(?\u003Cbranch\u003E[0-9]\u002B\\.[0-9]\u002B)\\.0-git(?\u003Cbuild\u003E[0-9]\u002B)-linux\\.tar\\.gz\u0022",
+      "Value": "build",
+      "Fields": {
+        "branch": "branch"
+      },
+      "Where": {
+        "branch": "{{ModBranch}}"
+      },
+      "Sort": "VersionDescending",
+      "DependsOn": [
+        "ModBranch"
+      ]
+    },
+    {
+      "Id": "sourcemod.builds",
+      "Documents": [
+        {
+          "Url": "https://api.github.com/repos/alliedmodders/sourcemod/releases?per_page=100",
+          "UrlTemplate": "https://github.com/alliedmodders/sourcemod/releases/download/{{SourceModBranch}}.0.{value}/sourcemod-{{SourceModBranch}}.0-git{value}"
+        },
+        {
+          "Url": "https://api.github.com/repos/alliedmodders/sourcemod/releases?per_page=100\u0026page=2",
+          "UrlTemplate": "https://github.com/alliedmodders/sourcemod/releases/download/{{SourceModBranch}}.0.{value}/sourcemod-{{SourceModBranch}}.0-git{value}"
+        },
+        {
+          "Url": "https://sm.alliedmods.net/smdrop/{{SourceModBranch}}/",
+          "UrlTemplate": "https://sm.alliedmods.net/smdrop/{{SourceModBranch}}/sourcemod-{{SourceModBranch}}.0-git{value}"
+        }
+      ],
+      "Format": "Text",
+      "Select": "(?:\u0022name\u0022\\s*:\\s*\u0022|href=\u0022)sourcemod-(?\u003Cbranch\u003E[0-9]\u002B\\.[0-9]\u002B)\\.0-git(?\u003Cbuild\u003E[0-9]\u002B)-linux\\.tar\\.gz\u0022",
+      "Value": "build",
+      "Fields": {
+        "branch": "branch"
+      },
+      "Where": {
+        "branch": "{{SourceModBranch}}"
+      },
+      "Sort": "VersionDescending",
+      "DependsOn": [
+        "SourceModBranch"
+      ]
+    }
+  ],
   "Settings": [
     {
       "FieldName": "$RemoteAdminPassword",
@@ -284,8 +346,8 @@
       "Keywords": "lan,local,sv_lan",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_lan.value.False",
-        "True": "setting.sv_lan.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -522,8 +584,8 @@
       "Keywords": "workshop,map,allow,other,sv_workshop_allow_other_maps",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_workshop_allow_other_maps.value.False",
-        "True": "setting.sv_workshop_allow_other_maps.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -583,8 +645,8 @@
       "Keywords": "pure,server,cheat,hack,integrity,sv_pure_kick_clients",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_pure_kick_clients.value.False",
-        "True": "setting.sv_pure_kick_clients.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -598,8 +660,8 @@
       "Keywords": "consistency,files,sv_consistency",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_consistency.value.False",
-        "True": "setting.sv_consistency.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -613,8 +675,8 @@
       "Keywords": "force,preload,sv_forcepreload",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_forcepreload.value.False",
-        "True": "setting.sv_forcepreload.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -628,8 +690,8 @@
       "Keywords": "allow,cheat,hack,integrity,sv_cheats",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_cheats.value.False",
-        "True": "setting.sv_cheats.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -644,7 +706,7 @@
       "InputType": "checkbox",
       "EnumValues": {
         "False": "",
-        "True": "setting.insecure.value.True"
+        "True": "-insecure "
       }
     },
     {
@@ -673,8 +735,8 @@
       "Keywords": "allow,download,content,maps,sv_allowdownload",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_allowdownload.value.False",
-        "True": "setting.sv_allowdownload.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -700,8 +762,8 @@
       "Keywords": "allow,upload,customisation,files,sv_allowupload",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_allowupload.value.False",
-        "True": "setting.sv_allowupload.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -830,8 +892,8 @@
       "Keywords": "friendly,fire,mp_friendlyfire",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.mp_friendlyfire.value.False",
-        "True": "setting.mp_friendlyfire.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -845,8 +907,8 @@
       "Keywords": "footstep,sounds,mp_footsteps_serverside",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.mp_footsteps_serverside.value.False",
-        "True": "setting.mp_footsteps_serverside.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -860,8 +922,8 @@
       "Keywords": "pause,pausable,sv_pausable",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_pausable.value.False",
-        "True": "setting.sv_pausable.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -875,8 +937,8 @@
       "Keywords": "wait,command,sv_allow_wait_command",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_allow_wait_command.value.False",
-        "True": "setting.sv_allow_wait_command.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -890,8 +952,8 @@
       "Keywords": "voice,communication,sv_voiceenable",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_voiceenable.value.False",
-        "True": "setting.sv_voiceenable.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -905,8 +967,8 @@
       "Keywords": "living,talk,sv_talk_enemy_living",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_talk_enemy_living.value.False",
-        "True": "setting.sv_talk_enemy_living.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -920,8 +982,8 @@
       "Keywords": "dead,talk,sv_talk_enemy_dead",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_talk_enemy_dead.value.False",
-        "True": "setting.sv_talk_enemy_dead.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -935,8 +997,8 @@
       "Keywords": "team,automatic,balance,balancing,mp_autoteambalance",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.mp_autoteambalance.value.False",
-        "True": "setting.mp_autoteambalance.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -994,8 +1056,8 @@
       "Keywords": "disable,autokick,mp_disable_autokick",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.mp_disable_autokick.value.False",
-        "True": "setting.mp_disable_autokick.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -1009,8 +1071,8 @@
       "Keywords": "alternate,ticks,sv_alternateticks",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_alternateticks.value.False",
-        "True": "setting.sv_alternateticks.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -1024,8 +1086,8 @@
       "Keywords": "clear,hint,history,sv_clearhinthistory",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.sv_clearhinthistory.value.False",
-        "True": "setting.sv_clearhinthistory.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -1040,7 +1102,7 @@
       "InputType": "checkbox",
       "EnumValues": {
         "False": "",
-        "True": "setting.nohltv.value.True"
+        "True": "-nohltv "
       }
     },
     {
@@ -1054,8 +1116,8 @@
       "Keywords": "sourcetv,tv,tv_autorecord",
       "InputType": "checkbox",
       "EnumValues": {
-        "False": "setting.tv_autorecord.value.False",
-        "True": "setting.tv_autorecord.value.True"
+        "False": "0",
+        "True": "1"
       }
     },
     {
@@ -1105,14 +1167,15 @@
     {
       "FieldName": "MetamodBuild",
       "ParamFieldName": "MetamodBuild",
-      "DefaultValue": "",
+      "Required": true,
+      "DefaultValue": "[Latest]",
       "Category": "category.updates",
       "Subcategory": "category.metamod-and-sourcemod:build:3",
       "DisplayName": "setting.MetamodBuild.name",
       "Description": "setting.MetamodBuild.desc",
       "Keywords": "metamod,build,version",
-      "InputType": "number",
-      "Placeholder": "1219"
+      "InputType": "enum",
+      "ValueSourceId": "metamod.builds"
     },
     {
       "FieldName": "SourceModBranch",
@@ -1133,14 +1196,15 @@
     {
       "FieldName": "SourceModVersion",
       "ParamFieldName": "SourceModVersion",
-      "DefaultValue": "",
+      "Required": true,
+      "DefaultValue": "[Latest]",
       "Category": "category.updates",
       "Subcategory": "category.metamod-and-sourcemod:build:3",
       "DisplayName": "setting.SourceModVersion.name",
       "Description": "setting.SourceModVersion.desc",
       "Keywords": "sourcemod,build,version",
-      "InputType": "number",
-      "Placeholder": "7199"
+      "InputType": "enum",
+      "ValueSourceId": "sourcemod.builds"
     },
     {
       "FieldName": "$ApplicationIPBinding",
@@ -1176,8 +1240,6 @@
       "setting.sv_steamgroup.desc": "Sets the ID of the steam group that the server belongs to. You can find your group\u0027s ID on the admin profile page in the steam community",
       "setting.sv_lan.name": "LAN Server",
       "setting.sv_lan.desc": "If enabled, the server will operate as a LAN server: no heartbeat, no authentication, and no non-class C addresses",
-      "setting.sv_lan.value.False": "0",
-      "setting.sv_lan.value.True": "1",
       "setting.sv_setsteamaccount.name": "Game Server Login Token (GSLT)",
       "setting.sv_setsteamaccount.desc": "Sets the [Steam Game Server Login Token](https://steamcommunity.com/dev/managegameservers) for the server, to allow it to be listed in the server browser. Use app ID 4465480 when generating the token",
       "setting.sv_password.name": "Server Password",
@@ -1279,8 +1341,6 @@
       "setting.authkey.desc": "Sets the [Steam Web API key](https://steamcommunity.com/dev/apikey) for the server, to enable the use of a workshop collection",
       "setting.sv_workshop_allow_other_maps.name": "Allow Other Map By Players",
       "setting.sv_workshop_allow_other_maps.desc": "If set, and when the server is hosting a workshop collection, players will be able to play another workshop map on the server when it is empty and then rotate their map cycle into the server collection",
-      "setting.sv_workshop_allow_other_maps.value.False": "0",
-      "setting.sv_workshop_allow_other_maps.value.True": "1",
       "setting.$MaxUsers.name": "User Limit",
       "setting.$MaxUsers.desc": "Sets the maximum number of users allowed on the server at one time",
       "setting.sv_visiblemaxplayers.name": "Visible Player Limit",
@@ -1291,35 +1351,22 @@
       "setting.sv_pure.value.1": "All client files except those listed in pure_server_whitelist.txt must match the server",
       "setting.sv_pure_kick_clients.name": "Kick Clients On Pure Server",
       "setting.sv_pure_kick_clients.desc": "If enabled, the server will kick clients with mismatching files. Otherwise, it will issue a warning to the clients",
-      "setting.sv_pure_kick_clients.value.False": "0",
-      "setting.sv_pure_kick_clients.value.True": "1",
       "setting.sv_consistency.name": "Require File Consistency",
       "setting.sv_consistency.desc": "If set, the server will enforce file consistency for critical files",
-      "setting.sv_consistency.value.False": "0",
-      "setting.sv_consistency.value.True": "1",
       "setting.sv_forcepreload.name": "Force Preload",
       "setting.sv_forcepreload.desc": "If set, server side preloading will be forced",
-      "setting.sv_forcepreload.value.False": "0",
-      "setting.sv_forcepreload.value.True": "1",
       "setting.sv_cheats.name": "Enable Cheats",
       "setting.sv_cheats.desc": "If set, cheat convars will be allowed to be used on the server",
-      "setting.sv_cheats.value.False": "0",
-      "setting.sv_cheats.value.True": "1",
       "setting.insecure.name": "Disable Valve Anti-Cheat",
       "setting.insecure.desc": "If set, Valve Anti-Cheat (VAC) will be disabled",
-      "setting.insecure.value.True": "-insecure ",
       "setting.tickrate.name": "Server Tickrate",
       "setting.tickrate.desc": "Sets the server tickrate",
       "setting.sv_allowdownload.name": "Allow Download From Server",
       "setting.sv_allowdownload.desc": "If set, clients will be allowed to download content from the server (maps, sprays and related)",
-      "setting.sv_allowdownload.value.False": "0",
-      "setting.sv_allowdownload.value.True": "1",
       "setting.sv_downloadurl.name": "Fast Download URL",
       "setting.sv_downloadurl.desc": "Sets the URL for clients to download custom content from, instead of sourcing the content from the server. This allows for faster downloads",
       "setting.sv_allowupload.name": "Allow Upload To Server",
       "setting.sv_allowupload.desc": "If set, clients will be allowed to upload customisation files to the server",
-      "setting.sv_allowupload.value.False": "0",
-      "setting.sv_allowupload.value.True": "1",
       "setting.sv_minrate.name": "Minimum Client Rate",
       "setting.sv_minrate.desc": "Sets the minimum allowable bandwidth rate a client may have set when connected to the server. 0 = no minimum",
       "setting.sv_maxrate.name": "Maximum Client Rate",
@@ -1345,36 +1392,20 @@
       "setting.mp_friendlyfire.name": "Enable Friendly Fire",
       "setting.mp_friendlyfire.desc": "If set, friendly fire will be enabled (teammates can cause damage to other teammates)",
       "category.gameplay": "Gameplay",
-      "setting.mp_friendlyfire.value.False": "0",
-      "setting.mp_friendlyfire.value.True": "1",
       "setting.mp_footsteps_serverside.name": "Enable Footsteps",
       "setting.mp_footsteps_serverside.desc": "If set, the server will always play footstep sounds",
-      "setting.mp_footsteps_serverside.value.False": "0",
-      "setting.mp_footsteps_serverside.value.True": "1",
       "setting.sv_pausable.name": "Allow Players To Pause Server",
       "setting.sv_pausable.desc": "If set, players will be able to pause the server. Not recommended",
-      "setting.sv_pausable.value.False": "0",
-      "setting.sv_pausable.value.True": "1",
       "setting.sv_allow_wait_command.name": "Allow Wait Command",
       "setting.sv_allow_wait_command.desc": "If enabled, the wait command will be allowed on clients connected to the server. Recommended to keep disabled to prevent server crash exploits",
-      "setting.sv_allow_wait_command.value.False": "0",
-      "setting.sv_allow_wait_command.value.True": "1",
       "setting.sv_voiceenable.name": "Enable Voice Communication",
       "setting.sv_voiceenable.desc": "If set, voice communication will be enabled on the server",
-      "setting.sv_voiceenable.value.False": "0",
-      "setting.sv_voiceenable.value.True": "1",
       "setting.sv_talk_enemy_living.name": "Allow Living Talk",
       "setting.sv_talk_enemy_living.desc": "If enabled, living players can hear all living enemy communications (voice, chat)",
-      "setting.sv_talk_enemy_living.value.False": "0",
-      "setting.sv_talk_enemy_living.value.True": "1",
       "setting.sv_talk_enemy_dead.name": "Allow Dead Talk",
       "setting.sv_talk_enemy_dead.desc": "If enabled, dead players can hear all dead enemy communications (voice, chat)",
-      "setting.sv_talk_enemy_dead.value.False": "0",
-      "setting.sv_talk_enemy_dead.value.True": "1",
       "setting.mp_autoteambalance.name": "Enable Automatic Team Balancing",
       "setting.mp_autoteambalance.desc": "If set, the automatic team balancing feature will be disabled",
-      "setting.mp_autoteambalance.value.False": "0",
-      "setting.mp_autoteambalance.value.True": "1",
       "setting.mp_timelimit.name": "Map Rotation Time Limit",
       "setting.mp_timelimit.desc": "Sets the game time per map. 0 = disabled",
       "setting.mp_maxrounds.name": "Map Rotation Round Limit",
@@ -1386,24 +1417,15 @@
       "setting.mp_forcecamera.value.2": "No one; fade to black on death",
       "setting.mp_disable_autokick.name": "Disable Autokick",
       "setting.mp_disable_autokick.desc": "If set, players will not be auto-kicked",
-      "setting.mp_disable_autokick.value.False": "0",
-      "setting.mp_disable_autokick.value.True": "1",
       "setting.sv_alternateticks.name": "Alternate Ticks",
       "setting.sv_alternateticks.desc": "If set, the server only simulates entities on even numbered ticks",
-      "setting.sv_alternateticks.value.False": "0",
-      "setting.sv_alternateticks.value.True": "1",
       "setting.sv_clearhinthistory.name": "Clear Hint History",
       "setting.sv_clearhinthistory.desc": "If set, memory of server side hints displayed to a player is cleared",
-      "setting.sv_clearhinthistory.value.False": "0",
-      "setting.sv_clearhinthistory.value.True": "1",
       "setting.nohltv.name": "Disable SourceTV",
       "setting.nohltv.desc": "If set, SourceTV will be disabled on the server",
       "category.sourcetv": "SourceTV",
-      "setting.nohltv.value.True": "-nohltv ",
       "setting.tv_autorecord.name": "Enable Automatic Demo Recording",
       "setting.tv_autorecord.desc": "If set, all games will be recorded as SourceTV demos",
-      "setting.tv_autorecord.value.False": "0",
-      "setting.tv_autorecord.value.True": "1",
       "setting.tv_maxclients.name": "SourceTV Viewer Limit",
       "setting.tv_maxclients.desc": "Sets the maximum number of clients allowed to connect to the server\u0027s SourceTV. 0 = no SourceTV viewers are allowed, the game will only be recorded locally",
       "setting.tv_maxrate.name": "Maximum SourceTV Bandwidth",
@@ -1416,14 +1438,14 @@
       "setting.ModBranch.value.1_12": "Stable (1.12) (default)",
       "setting.ModBranch.value.2_0": "Development (2.0)",
       "setting.MetamodBuild.name": "Metamod Build Version",
-      "setting.MetamodBuild.desc": "Specifies the [Metamod build version](https://www.metamodsource.net/downloads.php) to install. Empty = latest build for the branch specified under Metamod Branch",
+      "setting.MetamodBuild.desc": "Specifies the [Metamod build version](https://www.metamodsource.net/downloads.php) to install from the branch specified under Metamod Branch.",
       "setting.SourceModBranch.name": "SourceMod Branch",
       "setting.SourceModBranch.desc": "Specifies the [SourceMod](https://www.sourcemod.net/downloads.php) branch to install",
       "setting.SourceModBranch.value.1_11": "Old stable (1.11)",
       "setting.SourceModBranch.value.1_12": "Stable (1.12) (default)",
       "setting.SourceModBranch.value.1_13": "Development (1.13)",
       "setting.SourceModVersion.name": "SourceMod Build Version",
-      "setting.SourceModVersion.desc": "Specifies the [SourceMod build version](https://www.sourcemod.net/downloads.php) to install. Empty = latest build for the branch specified under SourceMod Branch",
+      "setting.SourceModVersion.desc": "Specifies the [SourceMod build version](https://www.sourcemod.net/downloads.php) to install from the branch specified under SourceMod Branch.",
       "setting.$ApplicationIPBinding.name": "IP Binding",
       "setting.$ApplicationIPBinding.desc": "The network address the server binds its ports to. 0.0.0.0 binds every interface (recommended for most setups); set a specific address on multi-IP hosts.",
       "category.networking": "Networking",
