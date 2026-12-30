@@ -237,6 +237,7 @@
         "Ragnarok_WP": "setting.Map.value.Ragnarok_WP",
         "Valguero_WP": "setting.Map.value.Valguero_WP",
         "LostColony_WP": "setting.Map.value.LostColony_WP",
+        "Dragontopia_WP": "setting.Map.value.Dragontopia_WP"
         "Genesis_WP": "setting.Map.value.Genesis_WP",
         "{{CustomMap}}": "setting.Map.value._CustomMap_"
       }
@@ -2294,6 +2295,7 @@
       "setting.Map.value.Valguero_WP": "Valguero",
       "setting.Map.value.LostColony_WP": "Lost Colony",
       "setting.Map.value.Genesis_WP": "Genesis",
+      "setting.Map.value.Dragontopia_WP": "Dragontopia",
       "setting.Map.value._CustomMap_": "--Custom--",
       "setting.CustomMap.name": "Custom Map Name",
       "setting.CustomMap.desc": "Sets a custom map for the server. \u0022Custom\u0022 type must be selected under Map, and the CurseForge Project ID for the map included under Mods List",
